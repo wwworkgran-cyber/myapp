@@ -1,0 +1,1391 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>MindFlow</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+:root{
+  --bg:#f5f4f0;
+  --accent:#c8860a;
+  --accent-l:#f5e6c4;
+  --accent-d:#a06d08;
+  --text:#2c2c2c;
+  --muted:#888;
+  --surface:#ffffff;
+  --border:#e0ddd6;
+  --shadow:0 2px 10px rgba(0,0,0,0.07);
+  --radius:12px;
+}
+body{
+  background:var(--bg);
+  color:var(--text);
+  font-family:'Hiragino Sans','Hiragino Kaku Gothic ProN','ヒラギノ角ゴ ProN W3','Yu Gothic','YuGothic',sans-serif;
+  min-height:100svh;
+  display:flex;
+  flex-direction:column;
+  max-width:600px;
+  margin:0 auto;
+  position:relative;
+}
+
+/* ── HEADER ── */
+#hdr{
+  background:var(--surface);
+  border-bottom:1px solid var(--border);
+  padding:8px 14px 10px;
+  position:sticky;top:0;z-index:100;
+}
+.hbar{
+  display:flex;align-items:center;gap:3px;
+  overflow-x:auto;scrollbar-width:none;
+  padding-bottom:6px;
+}
+.hbar::-webkit-scrollbar{display:none}
+.hitem{
+  font-size:11px;white-space:nowrap;
+  color:var(--muted);cursor:pointer;
+  padding:2px 7px;border-radius:10px;
+  transition:background .15s,color .15s;
+  flex-shrink:0;
+}
+.hitem:hover{background:var(--accent-l);color:var(--accent)}
+.hitem.filled{color:var(--accent);font-weight:600}
+.hsep{color:var(--border);font-size:10px;flex-shrink:0}
+.hmeta{display:flex;justify-content:space-between;align-items:flex-end}
+#score-disp{
+  font-size:22px;font-weight:800;color:var(--accent);
+  letter-spacing:-.5px;line-height:1;
+}
+#score-disp span{font-size:12px;font-weight:400;color:var(--muted);margin-left:2px}
+#date-disp{font-size:12px;color:var(--muted);text-align:right;line-height:1.4}
+
+/* ── MAIN ── */
+#main{flex:1;overflow-y:auto;padding:14px 14px 80px}
+
+/* ── NAV ── */
+#nav{
+  position:fixed;bottom:0;
+  left:50%;transform:translateX(-50%);
+  width:100%;max-width:600px;
+  background:var(--surface);
+  border-top:1px solid var(--border);
+  display:flex;z-index:100;
+  padding-bottom:env(safe-area-inset-bottom,0);
+}
+.nbtn{
+  flex:1;padding:9px 4px 6px;
+  background:none;border:none;cursor:pointer;
+  display:flex;flex-direction:column;align-items:center;gap:2px;
+  color:var(--muted);font-family:inherit;
+  transition:color .15s;
+}
+.nbtn.active{color:var(--accent)}
+.nbtn .ni{font-size:20px;line-height:1}
+.nbtn .nl{font-size:10px}
+
+/* ── CARDS ── */
+.card{
+  background:var(--surface);border-radius:var(--radius);
+  padding:14px;margin-bottom:10px;
+  box-shadow:var(--shadow);
+}
+.ctitle{
+  font-size:12px;font-weight:700;color:var(--muted);
+  text-transform:uppercase;letter-spacing:.06em;
+  margin-bottom:10px;
+  display:flex;align-items:center;justify-content:space-between;
+}
+
+/* ── BUTTONS ── */
+.btn{
+  padding:9px 16px;border-radius:8px;border:none;
+  cursor:pointer;font-family:inherit;font-size:14px;
+  transition:opacity .15s,transform .1s;font-weight:500;
+}
+.btn:active{opacity:.75;transform:scale(.97)}
+.btn-p{background:var(--accent);color:#fff}
+.btn-g{background:none;border:1.5px solid var(--border);color:var(--text)}
+.btn-d{background:none;border:1.5px solid #e74c3c;color:#e74c3c}
+.btn-sm{padding:5px 12px;font-size:12px;border-radius:7px}
+.ibtn{
+  background:none;border:none;cursor:pointer;
+  padding:5px;color:var(--muted);font-size:16px;line-height:1;
+  border-radius:6px;transition:background .15s;
+}
+.ibtn:hover{background:var(--bg)}
+
+/* ── TODO ITEMS ── */
+.titem{
+  display:flex;align-items:flex-start;gap:10px;
+  padding:10px 0;border-bottom:1px solid var(--border);
+}
+.titem:last-child{border-bottom:none}
+.tcheck{
+  width:22px;height:22px;border-radius:50%;
+  border:2px solid var(--border);flex-shrink:0;
+  cursor:pointer;display:flex;align-items:center;
+  justify-content:center;margin-top:1px;
+  transition:all .2s;user-select:none;
+}
+.tcheck.done{background:var(--accent);border-color:var(--accent);color:#fff;font-size:12px}
+.ttxt{flex:1;font-size:14px;line-height:1.5;word-break:break-all}
+.ttxt.done{text-decoration:line-through;color:var(--muted)}
+.star{font-size:17px;cursor:pointer;color:#ddd;transition:color .15s;flex-shrink:0}
+.star.on{color:var(--accent)}
+
+/* ── PROJECTS ── */
+.proj{
+  background:var(--surface);border-radius:var(--radius);
+  margin-bottom:10px;box-shadow:var(--shadow);overflow:hidden;
+}
+.phdr{
+  padding:13px 14px;display:flex;align-items:center;gap:10px;
+  cursor:pointer;user-select:none;
+}
+.pdot{width:11px;height:11px;border-radius:50%;flex-shrink:0}
+.pname{flex:1;font-size:15px;font-weight:700}
+.pcount{font-size:12px;color:var(--muted)}
+.parr{transition:transform .22s;color:var(--muted);font-size:14px;flex-shrink:0}
+.parr.o{transform:rotate(90deg)}
+.pbody{display:none;padding:0 14px 14px}
+.pbody.o{display:block}
+.pbar{height:3px;background:var(--border);margin:0 0 0 0;overflow:hidden}
+.pbarfill{height:100%;background:var(--accent);transition:width .4s}
+
+.proc{margin-bottom:10px}
+.prochdr{
+  display:flex;align-items:center;gap:8px;
+  padding:7px 0;cursor:pointer;
+}
+.procname{font-size:13px;font-weight:700;color:var(--muted);flex:1}
+.procbody{padding-left:10px}
+
+/* ── MEMO ── */
+.mitem{
+  background:var(--surface);border-radius:var(--radius);
+  padding:14px;margin-bottom:10px;
+  box-shadow:var(--shadow);cursor:pointer;
+  transition:box-shadow .15s;
+}
+.mitem:active{box-shadow:none}
+.mttl{font-size:15px;font-weight:700;margin-bottom:4px}
+.mpre{font-size:13px;color:var(--muted);overflow:hidden;
+  display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
+.mmeta{display:flex;justify-content:space-between;align-items:center;margin-top:8px;font-size:11px;color:var(--muted)}
+
+/* ── TAGS ── */
+.tags{display:flex;flex-wrap:wrap;gap:5px}
+.tag{
+  background:var(--accent-l);color:var(--accent);
+  font-size:11px;padding:2px 8px;border-radius:10px;
+}
+
+/* ── LOG ── */
+.lentry{padding:9px 0;border-bottom:1px solid var(--border);font-size:13px}
+.lentry:last-child{border-bottom:none}
+.ltime{color:var(--muted);font-size:11px;margin-bottom:3px}
+.lcat{
+  display:inline-block;font-size:10px;font-weight:700;
+  padding:1px 6px;border-radius:4px;margin-right:6px;
+}
+.lcat.todo{background:#e8f5e9;color:#2e7d32}
+.lcat.memo{background:#e3f2fd;color:#1565c0}
+.lcat.project{background:#fff3e0;color:#e65100}
+.lcat.hierarchy{background:#f3e5f5;color:#6a1b9a}
+.lcat.system{background:#f5f5f5;color:#616161}
+.ldet{color:var(--muted);font-size:12px;margin-top:2px;padding-left:4px}
+
+/* ── FILTER CHIPS ── */
+.fbar{
+  display:flex;gap:7px;overflow-x:auto;
+  scrollbar-width:none;padding-bottom:4px;margin-bottom:12px;
+}
+.fbar::-webkit-scrollbar{display:none}
+.fchip{
+  padding:5px 12px;border-radius:14px;
+  border:1.5px solid var(--border);background:var(--surface);
+  font-size:12px;cursor:pointer;white-space:nowrap;
+  color:var(--muted);transition:all .15s;flex-shrink:0;
+}
+.fchip.on{background:var(--accent);border-color:var(--accent);color:#fff}
+
+/* ── MODAL ── */
+.moverlay{
+  position:fixed;inset:0;background:rgba(0,0,0,.38);
+  z-index:200;display:flex;align-items:flex-end;justify-content:center;
+  animation:fdin .15s ease;
+}
+.moverlay.ctr{align-items:center;padding:14px}
+@keyframes fdin{from{opacity:0}to{opacity:1}}
+.mdl{
+  background:var(--surface);
+  border-radius:20px 20px 0 0;
+  padding:20px 18px;width:100%;max-width:600px;
+  max-height:90svh;overflow-y:auto;
+  animation:slidein .22s ease;
+}
+.mdl.ctr{border-radius:18px;max-height:88svh}
+@keyframes slidein{from{transform:translateY(20px);opacity:0}to{transform:translateY(0);opacity:1}}
+.mdltitle{font-size:17px;font-weight:800;margin-bottom:16px}
+.mrow{display:flex;gap:8px;margin-top:14px}
+
+/* ── FORM ── */
+label{font-size:12px;color:var(--muted);display:block;margin-bottom:4px;margin-top:12px}
+input[type=text],input[type=time],input[type=date],textarea,select{
+  width:100%;padding:10px 12px;
+  border:1.5px solid var(--border);border-radius:9px;
+  font-family:inherit;font-size:14px;
+  background:var(--bg);color:var(--text);
+  outline:none;transition:border-color .15s;
+}
+input:focus,textarea:focus,select:focus{border-color:var(--accent)}
+textarea{resize:vertical;min-height:80px}
+
+/* ── CAL SLOT ── */
+.cslot{
+  background:var(--accent-l);
+  border-left:3px solid var(--accent);
+  padding:7px 10px;border-radius:0 7px 7px 0;
+  font-size:13px;margin-bottom:5px;
+}
+.cslot-time{font-size:11px;font-weight:700;color:var(--accent);margin-bottom:2px}
+
+/* ── EMPTY ── */
+.empty{text-align:center;padding:40px 20px;color:var(--muted);font-size:14px}
+.emptyicon{font-size:42px;margin-bottom:12px}
+
+/* ── SCORE TOAST ── */
+#toast{
+  position:fixed;top:74px;left:50%;transform:translateX(-50%);
+  background:var(--accent);color:#fff;
+  padding:7px 22px;border-radius:20px;
+  font-weight:800;font-size:17px;
+  z-index:300;opacity:0;pointer-events:none;
+  transition:opacity .25s;white-space:nowrap;
+}
+#toast.show{opacity:1}
+
+/* ── ADD ROW ── */
+.addrow{
+  display:flex;align-items:center;gap:7px;
+  padding:8px 0;cursor:pointer;
+  color:var(--muted);font-size:13px;
+  transition:color .15s;
+}
+.addrow:hover{color:var(--accent)}
+
+/* ── SECTION TITLE ── */
+.stitle{
+  font-size:12px;font-weight:700;color:var(--muted);
+  text-transform:uppercase;letter-spacing:.06em;
+  margin-bottom:10px;margin-top:18px;
+}
+.stitle:first-child{margin-top:0}
+
+/* ── COLOR PICKER ── */
+.cpick{display:flex;gap:8px;flex-wrap:wrap;margin-top:6px}
+.cdot{
+  width:28px;height:28px;border-radius:50%;cursor:pointer;
+  transition:transform .15s;border:3px solid transparent;
+}
+.cdot.sel{border-color:var(--text);transform:scale(1.1)}
+
+/* ── MEMO BLOCKS ── */
+.mblock{position:relative;margin-bottom:8px}
+.mblock textarea{
+  border:1.5px solid var(--border);border-radius:8px;
+  padding:8px 10px;font-size:14px;line-height:1.6;
+  background:var(--bg);
+}
+.tbl-wrap{overflow-x:auto;margin:4px 0;border-radius:8px;border:1.5px solid var(--border)}
+.tbl-wrap table{border-collapse:collapse;font-size:13px;min-width:100%}
+.tbl-wrap td{border:1px solid var(--border);padding:0}
+.tbl-wrap td input{
+  border:none;background:none;padding:7px 9px;
+  font-family:inherit;font-size:13px;width:100%;min-width:70px;
+  outline:none;
+}
+.tbl-wrap td input:focus{background:#fafaf8}
+
+/* ── PROGRESS ── */
+.prgbar{height:3px;background:var(--border);border-radius:2px;overflow:hidden;margin-top:6px}
+.prgfill{height:100%;background:var(--accent);border-radius:2px;transition:width .4s}
+
+/* ── HIERARCHY HISTORY ── */
+.hishdr{font-size:12px;font-weight:700;color:var(--muted);margin:14px 0 6px}
+.hiitem{
+  font-size:12px;padding:6px 0;border-bottom:1px solid var(--border);
+  color:var(--muted);display:flex;gap:8px;
+}
+.hiitem:last-child{border-bottom:none}
+.hitime{font-size:10px;flex-shrink:0;padding-top:1px}
+
+/* ── STATS ── */
+canvas{display:block;width:100%!important}
+.stat-row{
+  display:flex;justify-content:space-between;align-items:center;
+  padding:10px 0;border-bottom:1px solid var(--border);font-size:13px;
+}
+.stat-row:last-child{border-bottom:none}
+
+/* ── QUICK TODO ── */
+.quick-wrap{display:flex;gap:8px;align-items:center}
+
+/* ── FEEDBACK ── */
+.fback{
+  background:var(--bg);border:1.5px solid var(--border);
+  border-radius:8px;padding:8px 10px;font-size:13px;
+  color:var(--muted);margin-top:4px;line-height:1.5;
+}
+
+@media(prefers-color-scheme:dark){
+  :root{
+    --bg:#1c1b18;--surface:#272520;--border:#3a3832;
+    --text:#ece9e0;--muted:#888;
+    --accent-l:rgba(200,134,10,.18);
+  }
+}
+</style>
+</head>
+<body>
+
+<div id="toast"></div>
+
+<!-- HEADER -->
+<div id="hdr">
+  <div class="hbar" id="hbar">
+    <div class="hitem" id="hi-philosophy" onclick="openHierEdit('philosophy')">理念</div>
+    <div class="hsep">›</div>
+    <div class="hitem" id="hi-vision" onclick="openHierEdit('vision')">ビジョン</div>
+    <div class="hsep">›</div>
+    <div class="hitem" id="hi-longTerm" onclick="openHierEdit('longTerm')">長期計画</div>
+    <div class="hsep">›</div>
+    <div class="hitem" id="hi-plan" onclick="openHierEdit('plan')">計画</div>
+  </div>
+  <div class="hmeta">
+    <div id="score-disp">0 <span>pt</span></div>
+    <div id="date-disp"></div>
+  </div>
+</div>
+
+<!-- MAIN -->
+<div id="main"></div>
+
+<!-- NAV -->
+<div id="nav">
+  <button class="nbtn active" data-s="today" onclick="go('today')">
+    <span class="ni">☀️</span><span class="nl">今日</span>
+  </button>
+  <button class="nbtn" data-s="todo" onclick="go('todo')">
+    <span class="ni">✅</span><span class="nl">TODO</span>
+  </button>
+  <button class="nbtn" data-s="memo" onclick="go('memo')">
+    <span class="ni">📝</span><span class="nl">メモ</span>
+  </button>
+  <button class="nbtn" data-s="log" onclick="go('log')">
+    <span class="ni">📋</span><span class="nl">ログ</span>
+  </button>
+  <button class="nbtn" data-s="stats" onclick="go('stats')">
+    <span class="ni">📊</span><span class="nl">統計</span>
+  </button>
+</div>
+
+<div id="mods"></div>
+
+<script>
+// ═══════════════════════════════════════════
+// DATA
+// ═══════════════════════════════════════════
+const SK = 'mf_v2';
+
+function defData() {
+  return {
+    hierarchy: {
+      philosophy: { text: '', history: [] },
+      vision:     { text: '', history: [] },
+      longTerm:   { text: '', history: [] },
+      plan:       { text: '', history: [] }
+    },
+    projects: [],
+    memos: [],
+    score: 0,
+    daily: {},   // { 'YYYY-MM-DD': { score, todos, memos } }
+    logs: []
+  };
+}
+
+let D = (() => {
+  try { const r = localStorage.getItem(SK); if (r) return JSON.parse(r); }
+  catch(e) {}
+  return defData();
+})();
+
+function save() { localStorage.setItem(SK, JSON.stringify(D)); }
+
+function uid() { return Date.now().toString(36) + Math.random().toString(36).slice(2,8); }
+
+function toStr(d) { return (d||new Date()).toISOString().slice(0,10); }
+
+function addLog(cat, act, det='') {
+  D.logs.unshift({ id:uid(), ts:new Date().toISOString(), cat, act, det });
+  if (D.logs.length > 2000) D.logs = D.logs.slice(0,2000);
+}
+
+function touchDaily(date) {
+  if (!D.daily[date]) D.daily[date] = { score:0, todos:0, memos:0 };
+  return D.daily[date];
+}
+
+function gainScore(pts, reason) {
+  D.score += pts;
+  const ds = touchDaily(toStr());
+  ds.score += pts;
+  save();
+  renderHdr();
+  showToast((pts > 0 ? '+' : '') + pts + 'pt');
+}
+
+function showToast(txt) {
+  const t = document.getElementById('toast');
+  t.textContent = txt;
+  t.classList.add('show');
+  clearTimeout(t._tid);
+  t._tid = setTimeout(() => t.classList.remove('show'), 1400);
+}
+
+// ═══════════════════════════════════════════
+// HEADER
+// ═══════════════════════════════════════════
+const HLABELS = { philosophy:'理念', vision:'ビジョン', longTerm:'長期計画', plan:'計画' };
+
+function renderHdr() {
+  document.getElementById('score-disp').innerHTML =
+    D.score.toLocaleString() + ' <span>pt</span>';
+
+  const now = new Date();
+  const wd = ['日','月','火','水','木','金','土'][now.getDay()];
+  document.getElementById('date-disp').innerHTML =
+    (now.getMonth()+1) + '月' + now.getDate() + '日<br>（' + wd + '）';
+
+  for (const key of ['philosophy','vision','longTerm','plan']) {
+    const el = document.getElementById('hi-' + key);
+    const txt = D.hierarchy[key].text || HLABELS[key];
+    el.textContent = txt.length > 9 ? txt.slice(0,9)+'…' : txt;
+    el.classList.toggle('filled', !!D.hierarchy[key].text);
+  }
+}
+
+// ═══════════════════════════════════════════
+// SCREEN
+// ═══════════════════════════════════════════
+let cur = 'today';
+
+function go(s) {
+  cur = s;
+  document.querySelectorAll('.nbtn').forEach(b => b.classList.toggle('active', b.dataset.s === s));
+  render();
+}
+
+function render() {
+  const m = document.getElementById('main');
+  if (cur === 'today')  { m.innerHTML = sToday(); }
+  else if (cur === 'todo')   { m.innerHTML = sTodo(); }
+  else if (cur === 'memo')   { m.innerHTML = sMemo(); }
+  else if (cur === 'log')    { m.innerHTML = sLog(); }
+  else if (cur === 'stats')  { m.innerHTML = sStats(); requestAnimationFrame(drawCharts); }
+}
+
+// ═══════════════════════════════════════════
+// TODAY
+// ═══════════════════════════════════════════
+function sToday() {
+  // Priority todos (max 3)
+  const pri = [];
+  for (const pj of D.projects)
+    for (const pc of pj.processes)
+      for (const td of pc.todos)
+        if (td.priority && !td.completed)
+          pri.push({ td, pj, pc });
+
+  const top3 = pri.slice(0,3);
+
+  // Today calendar
+  const today = toStr();
+  const cal = [];
+  for (const pj of D.projects)
+    for (const pc of pj.processes)
+      for (const td of pc.todos)
+        if (td.ta && td.ta.date === today)
+          cal.push({ td, pj });
+  cal.sort((a,b) => a.td.ta.st.localeCompare(b.td.ta.st));
+
+  let h = '<div class="stitle">⭐ 優先タスク</div>';
+  if (!top3.length) {
+    h += '<div class="card"><div style="text-align:center;color:var(--muted);font-size:13px;padding:6px 0">優先タスクなし。TODOで ⭐ を設定してください</div></div>';
+  } else {
+    h += '<div class="card">';
+    for (const {td,pj,pc} of top3) h += todoItem(td, pj.id, pc.id, true);
+    h += '</div>';
+  }
+
+  h += '<div class="stitle">📅 今日のスケジュール</div>';
+  if (!cal.length) {
+    h += '<div class="card"><div style="text-align:center;color:var(--muted);font-size:13px;padding:6px 0">今日の予定なし</div></div>';
+  } else {
+    h += '<div class="card">';
+    for (const {td,pj} of cal) {
+      h += `<div class="cslot" style="border-color:${pj.color}">
+        <div class="cslot-time">${td.ta.st} – ${td.ta.et}</div>
+        <div>${esc(td.text)}</div>
+      </div>`;
+    }
+    h += '</div>';
+  }
+
+  h += '<div class="stitle">＋ クイック追加</div>';
+  h += `<div class="card">
+    <div class="quick-wrap">
+      <input type="text" id="qi" placeholder="タスク名を入力..." style="flex:1" onkeydown="if(event.key==='Enter')quickAdd()">
+      <button class="btn btn-p btn-sm" onclick="quickAdd()">追加</button>
+    </div>
+    <label>プロジェクト</label>
+    <select id="qp">
+      <option value="">-- 自動選択 --</option>
+      ${D.projects.map(p=>`<option value="${p.id}">${esc(p.name)}</option>`).join('')}
+    </select>
+  </div>`;
+
+  return h;
+}
+
+function quickAdd() {
+  const txt = document.getElementById('qi').value.trim();
+  if (!txt) return;
+  const pid = document.getElementById('qp').value;
+  let pj = pid ? D.projects.find(p=>p.id===pid) : null;
+  if (!pj) {
+    if (!D.projects.length) { pj = mkProj('マイプロジェクト','#c8860a'); D.projects.push(pj); }
+    else pj = D.projects[0];
+  }
+  let pc = pj.processes[0];
+  if (!pc) { pc = { id:uid(), name:'一般', todos:[] }; pj.processes.push(pc); }
+  const td = mkTodo(txt);
+  pc.todos.push(td);
+  save();
+  addLog('todo','TODO追加',txt);
+  document.getElementById('qi').value = '';
+  render();
+}
+
+// ═══════════════════════════════════════════
+// TODO
+// ═══════════════════════════════════════════
+function sTodo() {
+  let h = `<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px">
+    <div class="stitle" style="margin:0">📁 プロジェクト</div>
+    <button class="btn btn-p btn-sm" onclick="openAddProj()">＋ 新規</button>
+  </div>`;
+
+  if (!D.projects.length) {
+    return h + `<div class="empty"><div class="emptyicon">📁</div>
+      プロジェクトがありません<br>
+      <button class="btn btn-p" style="margin-top:14px" onclick="openAddProj()">作成する</button></div>`;
+  }
+
+  for (const pj of D.projects) h += projCard(pj);
+  return h;
+}
+
+function projCard(pj) {
+  const tot = pj.processes.reduce((s,p)=>s+p.todos.length,0);
+  const done = pj.processes.reduce((s,p)=>s+p.todos.filter(t=>t.completed).length,0);
+  const pct = tot ? Math.round(done/tot*100) : 0;
+
+  let h = `<div class="proj" id="pj-${pj.id}">
+    <div class="phdr" onclick="togProj('${pj.id}')">
+      <div class="pdot" style="background:${pj.color}"></div>
+      <div class="pname">${esc(pj.name)}</div>
+      <div class="pcount">${done}/${tot}</div>
+      <button class="ibtn" onclick="event.stopPropagation();openEditProj('${pj.id}')">⋯</button>
+      <div class="parr" id="arr-${pj.id}">›</div>
+    </div>
+    <div class="pbar"><div class="pbarfill" style="width:${pct}%"></div></div>
+    <div class="pbody" id="pb-${pj.id}">`;
+
+  for (const pc of pj.processes) h += procSection(pc, pj.id, pj.color);
+  h += `<div class="addrow" onclick="openAddProc('${pj.id}')">
+      <span style="font-size:18px;color:var(--accent)">＋</span> 工程を追加
+    </div>
+  </div></div>`;
+  return h;
+}
+
+function procSection(pc, pjId, color) {
+  let h = `<div class="proc">
+    <div class="prochdr" onclick="togProc('${pc.id}')">
+      <div style="width:8px;height:8px;border-radius:50%;background:${color};flex-shrink:0"></div>
+      <div class="procname">${esc(pc.name)}</div>
+      <div style="font-size:11px;color:var(--muted)">${pc.todos.filter(t=>t.completed).length}/${pc.todos.length}</div>
+      <button class="ibtn" style="font-size:13px" onclick="event.stopPropagation();openEditProc('${pjId}','${pc.id}')">✎</button>
+    </div>
+    <div class="procbody" id="pcb-${pc.id}">`;
+
+  for (const td of pc.todos) h += todoItem(td, pjId, pc.id, false);
+  h += `<div class="addrow" style="padding-left:4px" onclick="openAddTodo('${pjId}','${pc.id}')">
+      <span>＋</span> タスクを追加
+    </div>
+  </div></div>`;
+  return h;
+}
+
+function todoItem(td, pjId, pcId, compact) {
+  return `<div class="titem" id="ti-${td.id}">
+    <div class="tcheck${td.completed?' done':''}" onclick="togTodo('${pjId}','${pcId}','${td.id}')">
+      ${td.completed?'✓':''}
+    </div>
+    <div class="ttxt${td.completed?' done':''}" style="flex:1">${esc(td.text)}</div>
+    <span class="star${td.priority?' on':''}" onclick="togPri('${pjId}','${pcId}','${td.id}')">⭐</span>
+    ${!compact?`<button class="ibtn" onclick="openTdDetail('${pjId}','${pcId}','${td.id}')">⋯</button>`:''}
+  </div>`;
+}
+
+function togProj(id) {
+  document.getElementById('pb-'+id).classList.toggle('o');
+  document.getElementById('arr-'+id).classList.toggle('o');
+}
+
+function togProc(id) {
+  const el = document.getElementById('pcb-'+id);
+  if (!el) return;
+  el.style.display = el.style.display === 'none' ? 'block' : 'none';
+}
+
+function togTodo(pjId, pcId, tdId) {
+  const td = findTd(pjId, pcId, tdId);
+  if (!td) return;
+  td.completed = !td.completed;
+  td.completedAt = td.completed ? new Date().toISOString() : null;
+  if (td.completed) {
+    gainScore(10, 'TODO完了');
+    addLog('todo','TODO完了',td.text);
+    touchDaily(toStr()).todos++;
+  } else {
+    gainScore(-10,'TODO取消');
+    addLog('todo','TODO取消',td.text);
+    const ds = touchDaily(toStr());
+    if (ds.todos > 0) ds.todos--;
+  }
+  save();
+  render();
+}
+
+function togPri(pjId, pcId, tdId) {
+  const td = findTd(pjId, pcId, tdId);
+  if (!td) return;
+  td.priority = !td.priority;
+  save();
+  addLog('todo', td.priority?'優先設定':'優先解除', td.text);
+  render();
+}
+
+function findTd(pjId, pcId, tdId) {
+  const pj = D.projects.find(p=>p.id===pjId);
+  if (!pj) return null;
+  if (pcId) {
+    const pc = pj.processes.find(p=>p.id===pcId);
+    return pc ? pc.todos.find(t=>t.id===tdId) : null;
+  }
+  for (const pc of pj.processes) {
+    const t = pc.todos.find(t=>t.id===tdId);
+    if (t) return t;
+  }
+  return null;
+}
+
+function findPcOfTd(pjId, tdId) {
+  const pj = D.projects.find(p=>p.id===pjId);
+  if (!pj) return null;
+  for (const pc of pj.processes) {
+    if (pc.todos.find(t=>t.id===tdId)) return pc;
+  }
+  return null;
+}
+
+function mkProj(name, color) {
+  return { id:uid(), name, color, processes:[{ id:uid(), name:'一般', todos:[] }] };
+}
+
+function mkTodo(text) {
+  return { id:uid(), text, completed:false, priority:false, ta:null, completedAt:null, feedback:'', createdAt:new Date().toISOString() };
+}
+
+// ═══════════════════════════════════════════
+// MEMO
+// ═══════════════════════════════════════════
+let memoTag = '';
+
+function sMemo() {
+  const tags = [...new Set(D.memos.flatMap(m=>m.tags))];
+
+  let h = `<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px">
+    <div class="stitle" style="margin:0">📝 メモ</div>
+    <button class="btn btn-p btn-sm" onclick="openNewMemo()">＋ 新規</button>
+  </div>`;
+
+  if (tags.length) {
+    h += `<div class="fbar">
+      <div class="fchip${!memoTag?' on':''}" onclick="setMemoTag('')">すべて</div>
+      ${tags.map(t=>`<div class="fchip${memoTag===t?' on':''}" onclick="setMemoTag('${esc(t)}')">${esc(t)}</div>`).join('')}
+    </div>`;
+  }
+
+  const list = memoTag ? D.memos.filter(m=>m.tags.includes(memoTag)) : D.memos;
+
+  if (!D.memos.length) {
+    return h + `<div class="empty"><div class="emptyicon">📝</div>
+      メモがありません<br>
+      <button class="btn btn-p" style="margin-top:14px" onclick="openNewMemo()">作成する</button></div>`;
+  }
+
+  if (!list.length) {
+    h += `<div class="empty"><div class="emptyicon">🔍</div>このタグのメモはありません</div>`;
+    return h;
+  }
+
+  for (const m of list) {
+    const pre = m.blocks.find(b=>b.type==='text')?.content?.replace(/\n/g,' ') || '';
+    const dt = new Date(m.updatedAt).toLocaleDateString('ja-JP',{month:'short',day:'numeric'});
+    h += `<div class="mitem" onclick="openMemoEdit('${m.id}')">
+      <div class="mttl">${esc(m.title||'無題')}</div>
+      <div class="mpre">${esc(pre)||'(テキストなし)'}</div>
+      <div class="mmeta">
+        <div class="tags">${m.tags.map(t=>`<span class="tag">${esc(t)}</span>`).join('')}</div>
+        <div>${dt}</div>
+      </div>
+    </div>`;
+  }
+  return h;
+}
+
+function setMemoTag(t) { memoTag = t; render(); }
+
+// ═══════════════════════════════════════════
+// LOG
+// ═══════════════════════════════════════════
+let logCat = '';
+
+function sLog() {
+  const cats = ['todo','memo','project','hierarchy','system'];
+  const catLabel = { todo:'TODO', memo:'メモ', project:'PJ', hierarchy:'階層', system:'システム' };
+
+  let h = `<div class="stitle">📋 操作ログ</div>
+  <div class="fbar">
+    <div class="fchip${!logCat?' on':''}" onclick="setLogCat('')">すべて</div>
+    ${cats.map(c=>`<div class="fchip${logCat===c?' on':''}" onclick="setLogCat('${c}')">${catLabel[c]}</div>`).join('')}
+  </div>`;
+
+  const list = logCat ? D.logs.filter(l=>l.cat===logCat) : D.logs;
+
+  if (!list.length) {
+    return h + `<div class="empty"><div class="emptyicon">📋</div>ログがありません</div>`;
+  }
+
+  h += '<div class="card">';
+  const catLabel2 = { todo:'todo', memo:'memo', project:'project', hierarchy:'hierarchy', system:'system' };
+  list.slice(0,300).forEach(l => {
+    const dt = new Date(l.ts);
+    const ts = `${dt.getMonth()+1}/${dt.getDate()} ${dt.getHours().toString().padStart(2,'0')}:${dt.getMinutes().toString().padStart(2,'0')}`;
+    h += `<div class="lentry">
+      <div class="ltime">${ts}</div>
+      <span class="lcat ${catLabel2[l.cat]||'system'}">${{todo:'TODO',memo:'メモ',project:'PJ',hierarchy:'階層',system:'SYS'}[l.cat]||l.cat}</span>
+      <span>${esc(l.act)}</span>
+      ${l.det?`<div class="ldet">${esc(l.det)}</div>`:''}
+    </div>`;
+  });
+  h += '</div>';
+  return h;
+}
+
+function setLogCat(c) { logCat = c; render(); }
+
+// ═══════════════════════════════════════════
+// STATS
+// ═══════════════════════════════════════════
+function sStats() {
+  return `
+    <div class="stitle">📈 日別スコア（直近14日）</div>
+    <div class="card"><canvas id="c-score" height="160"></canvas></div>
+    <div class="stitle">✅ 日別TODO完了数</div>
+    <div class="card"><canvas id="c-todos" height="140"></canvas></div>
+    <div class="stitle">📊 月別サマリー</div>
+    <div class="card" id="monthly"></div>
+  `;
+}
+
+function drawCharts() {
+  const today = new Date();
+  const days = [];
+  for (let i=13;i>=0;i--) {
+    const d = new Date(today); d.setDate(d.getDate()-i);
+    days.push(d.toISOString().slice(0,10));
+  }
+  const labels = days.map(d=>{ const dt=new Date(d); return `${dt.getMonth()+1}/${dt.getDate()}`; });
+  const scores = days.map(d=>(D.daily[d]||{}).score||0);
+  const todos  = days.map(d=>(D.daily[d]||{}).todos||0);
+
+  drawBar('c-score', labels, scores, '#c8860a');
+  drawBar('c-todos', labels, todos,  '#4a90d9');
+  renderMonthly();
+}
+
+function drawBar(id, labels, vals, color) {
+  const cv = document.getElementById(id);
+  if (!cv) return;
+  const W = cv.parentElement.clientWidth - 28;
+  const H = parseInt(cv.getAttribute('height')) || 160;
+  cv.width = W; cv.height = H;
+  const ctx = cv.getContext('2d');
+  const pad = { t:14, r:8, b:28, l:36 };
+  const cW = W - pad.l - pad.r;
+  const cH = H - pad.t - pad.b;
+  const maxV = Math.max(...vals, 1);
+
+  ctx.clearRect(0,0,W,H);
+
+  // Grid
+  ctx.strokeStyle = getComputedStyle(document.documentElement).getPropertyValue('--border').trim() || '#e0ddd6';
+  ctx.lineWidth = 1;
+  const steps = 4;
+  for (let i=0;i<=steps;i++) {
+    const y = pad.t + cH - (i/steps)*cH;
+    ctx.beginPath(); ctx.moveTo(pad.l,y); ctx.lineTo(pad.l+cW,y); ctx.stroke();
+    ctx.fillStyle = '#999'; ctx.font='10px sans-serif'; ctx.textAlign='right';
+    ctx.fillText(Math.round(i/steps*maxV), pad.l-4, y+3);
+  }
+
+  const bW = cW/labels.length*0.55;
+  const bGap = cW/labels.length;
+
+  labels.forEach((lb,i) => {
+    const x = pad.l + i*bGap + (bGap-bW)/2;
+    const bH = Math.max((vals[i]/maxV)*cH, vals[i]>0?2:0);
+    const y = pad.t + cH - bH;
+    ctx.fillStyle = color; ctx.globalAlpha = 0.85;
+    rRect(ctx, x, y, bW, bH, 3); ctx.fill();
+    ctx.globalAlpha = 1;
+    ctx.fillStyle = '#999'; ctx.font='9px sans-serif'; ctx.textAlign='center';
+    ctx.fillText(lb, pad.l+i*bGap+bGap/2, H-6);
+    if (vals[i] > 0) {
+      ctx.fillStyle = '#555'; ctx.font='10px sans-serif';
+      ctx.fillText(vals[i], x+bW/2, y-3);
+    }
+  });
+}
+
+function rRect(ctx,x,y,w,h,r) {
+  if (h <= 0) return;
+  r = Math.min(r, h/2, w/2);
+  ctx.beginPath();
+  ctx.moveTo(x+r,y); ctx.lineTo(x+w-r,y);
+  ctx.quadraticCurveTo(x+w,y,x+w,y+r);
+  ctx.lineTo(x+w,y+h); ctx.lineTo(x,y+h); ctx.lineTo(x,y+r);
+  ctx.quadraticCurveTo(x,y,x+r,y); ctx.closePath();
+}
+
+function renderMonthly() {
+  const el = document.getElementById('monthly'); if (!el) return;
+  const ms = {};
+  for (const [date,s] of Object.entries(D.daily)) {
+    const mo = date.slice(0,7);
+    if (!ms[mo]) ms[mo]={score:0,todos:0,memos:0};
+    ms[mo].score+=s.score||0; ms[mo].todos+=s.todos||0; ms[mo].memos+=s.memos||0;
+  }
+  const keys = Object.keys(ms).sort().reverse().slice(0,6);
+  if (!keys.length) { el.innerHTML='<div style="text-align:center;color:var(--muted);font-size:13px;padding:10px">データなし</div>'; return; }
+  el.innerHTML = keys.map(mo=>{
+    const s=ms[mo];
+    return `<div class="stat-row">
+      <div style="font-weight:700">${mo}</div>
+      <div style="display:flex;gap:14px;color:var(--muted);font-size:13px">
+        <span>🏆 ${s.score}pt</span>
+        <span>✅ ${s.todos}</span>
+        <span>📝 ${s.memos}</span>
+      </div>
+    </div>`;
+  }).join('');
+}
+
+// ═══════════════════════════════════════════
+// MODAL SYSTEM
+// ═══════════════════════════════════════════
+function openMdl(html, center=false) {
+  const wrap = document.createElement('div');
+  wrap.className = 'moverlay' + (center?' ctr':'');
+  wrap.onclick = e => { if (e.target===wrap) closeMdl(); };
+  wrap.innerHTML = `<div class="mdl${center?' ctr':''}">${html}</div>`;
+  document.getElementById('mods').appendChild(wrap);
+  return wrap;
+}
+
+function closeMdl() {
+  const m = document.getElementById('mods');
+  if (m.lastElementChild) m.lastElementChild.remove();
+}
+
+function closeAllMdl() { document.getElementById('mods').innerHTML=''; }
+
+// ═══════════════════════════════════════════
+// HIERARCHY EDIT
+// ═══════════════════════════════════════════
+function openHierEdit(key) {
+  const h = D.hierarchy[key];
+  const label = HLABELS[key];
+  const hist = h.history.slice(0,8).map(e=>{
+    const dt = new Date(e.ts).toLocaleString('ja-JP',{month:'numeric',day:'numeric',hour:'2-digit',minute:'2-digit'});
+    return `<div class="hiitem"><div class="hitime">${dt}</div><div style="flex:1">${esc(e.text)}</div></div>`;
+  }).join('');
+
+  openMdl(`
+    <div class="mdltitle">✏️ ${label}を編集</div>
+    <label style="margin-top:0">${label}</label>
+    <textarea id="hi-inp" rows="4" placeholder="例：${label}を入力...">${esc(h.text)}</textarea>
+    ${hist?`<div class="hishdr">変更履歴</div>${hist}`:''}
+    <div class="mrow">
+      <button class="btn btn-g" style="flex:1" onclick="closeMdl()">キャンセル</button>
+      <button class="btn btn-p" style="flex:1" onclick="saveHier('${key}')">保存</button>
+    </div>
+  `, true);
+}
+
+function saveHier(key) {
+  const inp = document.getElementById('hi-inp');
+  const newTxt = inp.value.trim();
+  const h = D.hierarchy[key];
+  if (h.text !== newTxt) {
+    if (h.text) { h.history.unshift({text:h.text, ts:new Date().toISOString()}); if(h.history.length>30)h.history=h.history.slice(0,30); }
+    h.text = newTxt;
+    save();
+    addLog('hierarchy','階層更新',`${HLABELS[key]}: ${newTxt.slice(0,40)}`);
+    gainScore(5, '階層更新');
+    renderHdr();
+  }
+  closeMdl();
+}
+
+// ═══════════════════════════════════════════
+// PROJECT MODALS
+// ═══════════════════════════════════════════
+const COLORS = ['#c8860a','#4a90d9','#7b68ee','#e67e22','#27ae60','#e74c3c','#16a085','#8e44ad','#2c3e50','#d35400'];
+
+function colorPicker(selId, initColor, prefix='cp') {
+  return `<div class="cpick">${COLORS.map((c,i)=>`<div class="cdot${c===initColor?' sel':''}" style="background:${c}" data-c="${c}" onclick="pickColor('${selId}','${prefix}',this)"></div>`).join('')}</div>
+  <input type="hidden" id="${selId}" value="${initColor}">`;
+}
+
+function pickColor(selId, prefix, el) {
+  document.getElementById(selId).value = el.dataset.c;
+  document.querySelectorAll('.cdot').forEach(d => d.classList.toggle('sel', d===el));
+}
+
+function openAddProj() {
+  openMdl(`
+    <div class="mdltitle">📁 プロジェクトを作成</div>
+    <label style="margin-top:0">プロジェクト名</label>
+    <input type="text" id="pj-name" placeholder="例: 転職活動">
+    <label>カラー</label>
+    ${colorPicker('pj-color','#c8860a')}
+    <div class="mrow">
+      <button class="btn btn-g" style="flex:1" onclick="closeMdl()">キャンセル</button>
+      <button class="btn btn-p" style="flex:1" onclick="doAddProj()">作成</button>
+    </div>
+  `, true);
+}
+
+function doAddProj() {
+  const name = document.getElementById('pj-name').value.trim(); if (!name) return;
+  const color = document.getElementById('pj-color').value;
+  const pj = mkProj(name, color);
+  D.projects.push(pj);
+  save();
+  addLog('project','プロジェクト作成',name);
+  gainScore(5,'プロジェクト作成');
+  closeMdl(); render();
+}
+
+function openEditProj(pjId) {
+  const pj = D.projects.find(p=>p.id===pjId); if (!pj) return;
+  openMdl(`
+    <div class="mdltitle">✏️ プロジェクト編集</div>
+    <label style="margin-top:0">名前</label>
+    <input type="text" id="epj-name" value="${esc(pj.name)}">
+    <label>カラー</label>
+    ${colorPicker('epj-color', pj.color, 'ecp')}
+    <div class="mrow">
+      <button class="btn btn-d btn-sm" onclick="delProj('${pjId}')">削除</button>
+      <button class="btn btn-g" style="flex:1" onclick="closeMdl()">キャンセル</button>
+      <button class="btn btn-p" style="flex:1" onclick="doEditProj('${pjId}')">保存</button>
+    </div>
+  `, true);
+}
+
+function doEditProj(pjId) {
+  const pj = D.projects.find(p=>p.id===pjId); if (!pj) return;
+  const n = document.getElementById('epj-name').value.trim();
+  if (n) pj.name = n;
+  pj.color = document.getElementById('epj-color').value;
+  save(); addLog('project','プロジェクト更新',pj.name);
+  closeMdl(); render();
+}
+
+function delProj(pjId) {
+  if (!confirm('このプロジェクトを削除しますか？')) return;
+  D.projects = D.projects.filter(p=>p.id!==pjId);
+  save(); addLog('project','プロジェクト削除','');
+  closeAllMdl(); render();
+}
+
+function openAddProc(pjId) {
+  openMdl(`
+    <div class="mdltitle">➕ 工程を追加</div>
+    <label style="margin-top:0">工程名</label>
+    <input type="text" id="pc-name" placeholder="例: 調査・設計・実装">
+    <div class="mrow">
+      <button class="btn btn-g" style="flex:1" onclick="closeMdl()">キャンセル</button>
+      <button class="btn btn-p" style="flex:1" onclick="doAddProc('${pjId}')">追加</button>
+    </div>
+  `, true);
+}
+
+function doAddProc(pjId) {
+  const pj = D.projects.find(p=>p.id===pjId); if (!pj) return;
+  const name = document.getElementById('pc-name').value.trim(); if (!name) return;
+  pj.processes.push({ id:uid(), name, todos:[] });
+  save(); addLog('project','工程追加',name);
+  closeMdl(); render();
+}
+
+function openEditProc(pjId, pcId) {
+  const pj = D.projects.find(p=>p.id===pjId);
+  const pc = pj?.processes.find(p=>p.id===pcId); if (!pc) return;
+  openMdl(`
+    <div class="mdltitle">✏️ 工程を編集</div>
+    <label style="margin-top:0">工程名</label>
+    <input type="text" id="epc-name" value="${esc(pc.name)}">
+    <div class="mrow">
+      <button class="btn btn-d btn-sm" onclick="delProc('${pjId}','${pcId}')">削除</button>
+      <button class="btn btn-g" style="flex:1" onclick="closeMdl()">キャンセル</button>
+      <button class="btn btn-p" style="flex:1" onclick="doEditProc('${pjId}','${pcId}')">保存</button>
+    </div>
+  `, true);
+}
+
+function doEditProc(pjId, pcId) {
+  const pj = D.projects.find(p=>p.id===pjId);
+  const pc = pj?.processes.find(p=>p.id===pcId); if (!pc) return;
+  const n = document.getElementById('epc-name').value.trim();
+  if (n) pc.name = n;
+  save(); closeMdl(); render();
+}
+
+function delProc(pjId, pcId) {
+  if (!confirm('この工程を削除しますか？')) return;
+  const pj = D.projects.find(p=>p.id===pjId); if (!pj) return;
+  pj.processes = pj.processes.filter(p=>p.id!==pcId);
+  save(); closeAllMdl(); render();
+}
+
+// ═══════════════════════════════════════════
+// TODO MODALS
+// ═══════════════════════════════════════════
+function openAddTodo(pjId, pcId) {
+  openMdl(`
+    <div class="mdltitle">➕ タスクを追加</div>
+    <label style="margin-top:0">タスク名</label>
+    <input type="text" id="ntd-txt" placeholder="例: 資料を作成する">
+    <label>日時割当（任意）</label>
+    <input type="date" id="ntd-date" value="${toStr()}">
+    <div style="display:flex;gap:8px;margin-top:8px">
+      <div style="flex:1"><label style="margin-top:0">開始</label><input type="time" id="ntd-st"></div>
+      <div style="flex:1"><label style="margin-top:0">終了</label><input type="time" id="ntd-et"></div>
+    </div>
+    <div class="mrow">
+      <button class="btn btn-g" style="flex:1" onclick="closeMdl()">キャンセル</button>
+      <button class="btn btn-p" style="flex:1" onclick="doAddTodo('${pjId}','${pcId}')">追加</button>
+    </div>
+  `, true);
+  setTimeout(()=>{ const el=document.getElementById('ntd-txt'); if(el) el.focus(); }, 100);
+}
+
+function doAddTodo(pjId, pcId) {
+  const pj = D.projects.find(p=>p.id===pjId);
+  const pc = pj?.processes.find(p=>p.id===pcId); if (!pc) return;
+  const txt = document.getElementById('ntd-txt').value.trim(); if (!txt) return;
+  const date = document.getElementById('ntd-date').value;
+  const st = document.getElementById('ntd-st').value;
+  const et = document.getElementById('ntd-et').value;
+  const td = mkTodo(txt);
+  if (date && st && et) td.ta = { date, st, et };
+  pc.todos.push(td);
+  save(); addLog('todo','TODO追加',txt);
+  closeMdl(); render();
+}
+
+function openTdDetail(pjId, pcId, tdId) {
+  const td = findTd(pjId, pcId, tdId); if (!td) return;
+  const ta = td.ta || {};
+  openMdl(`
+    <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:14px">
+      <div class="mdltitle" style="margin:0">📋 タスク詳細</div>
+      <button class="ibtn" style="color:#e74c3c;font-size:13px" onclick="delTodo('${pjId}','${pcId}','${tdId}')">削除</button>
+    </div>
+    <label style="margin-top:0">タスク名</label>
+    <input type="text" id="etd-txt" value="${esc(td.text)}">
+    <label>日時割当</label>
+    <input type="date" id="etd-date" value="${ta.date||toStr()}">
+    <div style="display:flex;gap:8px;margin-top:8px">
+      <div style="flex:1"><label style="margin-top:0">開始</label><input type="time" id="etd-st" value="${ta.st||''}"></div>
+      <div style="flex:1"><label style="margin-top:0">終了</label><input type="time" id="etd-et" value="${ta.et||''}"></div>
+    </div>
+    <label>フィードバック・振り返り</label>
+    <textarea id="etd-fb" rows="3" placeholder="完了後の感想・メモ...">${esc(td.feedback||'')}</textarea>
+    <div style="display:flex;align-items:center;gap:10px;margin-top:12px;padding:10px;background:var(--bg);border-radius:8px">
+      <span id="etd-star" class="star${td.priority?' on':''}" onclick="togEtdStar()" style="font-size:22px">⭐</span>
+      <span style="font-size:13px;color:var(--muted)">優先タスクに設定（今日画面に表示）</span>
+    </div>
+    ${td.completedAt?`<div style="margin-top:10px;font-size:12px;color:var(--muted)">完了日時: ${new Date(td.completedAt).toLocaleString('ja-JP')}</div>`:''}
+    <div class="mrow">
+      <button class="btn btn-g" style="flex:1" onclick="closeMdl()">キャンセル</button>
+      <button class="btn btn-p" style="flex:1" onclick="doEditTodo('${pjId}','${pcId}','${tdId}')">保存</button>
+    </div>
+  `, true);
+}
+
+function togEtdStar() {
+  const el = document.getElementById('etd-star');
+  el.classList.toggle('on');
+}
+
+function doEditTodo(pjId, pcId, tdId) {
+  const td = findTd(pjId, pcId, tdId); if (!td) return;
+  const txt = document.getElementById('etd-txt').value.trim();
+  if (txt) td.text = txt;
+  const date = document.getElementById('etd-date').value;
+  const st   = document.getElementById('etd-st').value;
+  const et   = document.getElementById('etd-et').value;
+  if (date && st && et) td.ta = { date, st, et };
+  td.feedback = document.getElementById('etd-fb').value;
+  td.priority = document.getElementById('etd-star').classList.contains('on');
+  save(); addLog('todo','TODO更新',td.text);
+  closeMdl(); render();
+}
+
+function delTodo(pjId, pcId, tdId) {
+  if (!confirm('このタスクを削除しますか？')) return;
+  const pj = D.projects.find(p=>p.id===pjId);
+  const pc = pj?.processes.find(p=>p.id===pcId); if (!pc) return;
+  pc.todos = pc.todos.filter(t=>t.id!==tdId);
+  save(); addLog('todo','TODO削除','');
+  closeAllMdl(); render();
+}
+
+// ═══════════════════════════════════════════
+// MEMO EDITOR
+// ═══════════════════════════════════════════
+let eBlocks = [];
+let eMemoId = null;
+
+function openNewMemo() {
+  eMemoId = null;
+  eBlocks = [{ id:uid(), type:'text', content:'' }];
+  showMemoEditor('', [], eBlocks);
+}
+
+function openMemoEdit(memoId) {
+  const m = D.memos.find(x=>x.id===memoId); if (!m) return;
+  eMemoId = memoId;
+  eBlocks = m.blocks.map(b=>({ ...b, content: b.type==='table'?b.content.map(r=>[...r]):b.content }));
+  showMemoEditor(m.title, m.tags, eBlocks);
+}
+
+function showMemoEditor(title, tags, blocks) {
+  openMdl(`
+    <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:14px">
+      <div class="mdltitle" style="margin:0">📝 ${eMemoId?'メモ編集':'新規メモ'}</div>
+      ${eMemoId?`<button class="ibtn" style="color:#e74c3c;font-size:13px" onclick="delMemo('${eMemoId}')">削除</button>`:''}
+    </div>
+    <label style="margin-top:0">タイトル</label>
+    <input type="text" id="m-title" value="${esc(title)}" placeholder="タイトル">
+    <label>タグ（カンマ区切り）</label>
+    <input type="text" id="m-tags" value="${esc(tags.join(', '))}" placeholder="例: 仕事, アイデア">
+    <label>本文ブロック</label>
+    <div id="m-blocks">${blocks.map(b=>blockHtml(b)).join('')}</div>
+    <div style="display:flex;gap:7px;margin-top:8px;flex-wrap:wrap">
+      <button class="btn btn-g btn-sm" onclick="addBlk('text')">＋ テキスト</button>
+      <button class="btn btn-g btn-sm" onclick="addBlk('table')">＋ 表</button>
+      <button class="btn btn-g btn-sm" onclick="addBlk('image')">＋ 画像</button>
+    </div>
+    <div class="mrow">
+      <button class="btn btn-g" style="flex:1" onclick="closeMdl()">キャンセル</button>
+      <button class="btn btn-p" style="flex:1" onclick="saveMemo()">保存</button>
+    </div>
+  `, true);
+}
+
+function blockHtml(b) {
+  if (b.type === 'text') {
+    return `<div class="mblock" data-bid="${b.id}">
+      <textarea rows="4" placeholder="テキストを入力...">${esc(b.content)}</textarea>
+      <div style="text-align:right;margin-top:2px">
+        <button class="ibtn" style="font-size:12px;color:#e74c3c" onclick="rmBlk('${b.id}')">✕ 削除</button>
+      </div>
+    </div>`;
+  }
+  if (b.type === 'table') {
+    const rows = Array.isArray(b.content) ? b.content : [['',''],['','']];
+    return `<div class="mblock" data-bid="${b.id}">
+      <div class="tbl-wrap"><table id="tbl-${b.id}">
+        ${rows.map((row,ri)=>`<tr>${(Array.isArray(row)?row:['']).map((c,ci)=>`<td><input type="text" value="${esc(c)}" oninput="tblCell('${b.id}',${ri},${ci},this.value)"></td>`).join('')}</tr>`).join('')}
+      </table></div>
+      <div style="display:flex;gap:6px;margin-top:5px">
+        <button class="btn btn-g btn-sm" onclick="tblRow('${b.id}')">行追加</button>
+        <button class="btn btn-g btn-sm" onclick="tblCol('${b.id}')">列追加</button>
+        <button class="ibtn" style="margin-left:auto;font-size:12px;color:#e74c3c" onclick="rmBlk('${b.id}')">✕ 削除</button>
+      </div>
+    </div>`;
+  }
+  if (b.type === 'image') {
+    return `<div class="mblock" data-bid="${b.id}">
+      ${b.content?`<img src="${b.content}" style="max-width:100%;border-radius:8px;display:block;margin-bottom:6px">`:''}
+      <input type="file" id="img-${b.id}" accept="image/*" onchange="loadImg('${b.id}',this)" style="display:none">
+      <div style="display:flex;gap:6px;align-items:center">
+        <button class="btn btn-g btn-sm" onclick="document.getElementById('img-${b.id}').click()">${b.content?'変更':'画像を選択'}</button>
+        <button class="ibtn" style="margin-left:auto;font-size:12px;color:#e74c3c" onclick="rmBlk('${b.id}')">✕ 削除</button>
+      </div>
+    </div>`;
+  }
+  return '';
+}
+
+function addBlk(type) {
+  const b = { id:uid(), type, content: type==='table'?[['',''],['','']]:'' };
+  eBlocks.push(b);
+  const wrap = document.createElement('div');
+  wrap.innerHTML = blockHtml(b);
+  document.getElementById('m-blocks').appendChild(wrap.firstElementChild);
+}
+
+function rmBlk(bid) {
+  eBlocks = eBlocks.filter(b=>b.id!==bid);
+  const el = document.querySelector(`[data-bid="${bid}"]`);
+  if (el) el.remove();
+}
+
+function tblCell(bid, ri, ci, val) {
+  const b = eBlocks.find(x=>x.id===bid); if (!b) return;
+  if (!Array.isArray(b.content[ri])) return;
+  b.content[ri][ci] = val;
+}
+
+function tblRow(bid) {
+  const b = eBlocks.find(x=>x.id===bid); if (!b) return;
+  const cols = (b.content[0]||[]).length||2;
+  b.content.push(new Array(cols).fill(''));
+  refreshTbl(bid, b);
+}
+
+function tblCol(bid) {
+  const b = eBlocks.find(x=>x.id===bid); if (!b) return;
+  b.content.forEach(r=>r.push(''));
+  refreshTbl(bid, b);
+}
+
+function refreshTbl(bid, b) {
+  const old = document.querySelector(`[data-bid="${bid}"]`);
+  if (!old) return;
+  const wrap = document.createElement('div');
+  wrap.innerHTML = blockHtml(b);
+  old.replaceWith(wrap.firstElementChild);
+}
+
+function loadImg(bid, inp) {
+  if (!inp.files[0]) return;
+  const fr = new FileReader();
+  fr.onload = e => {
+    const b = eBlocks.find(x=>x.id===bid); if (!b) return;
+    b.content = e.target.result;
+    refreshTbl(bid, b);
+  };
+  fr.readAsDataURL(inp.files[0]);
+}
+
+function collectBlocks() {
+  document.querySelectorAll('#m-blocks .mblock').forEach(el => {
+    const bid = el.dataset.bid;
+    const b = eBlocks.find(x=>x.id===bid); if (!b) return;
+    if (b.type === 'text') {
+      const ta = el.querySelector('textarea');
+      if (ta) b.content = ta.value;
+    } else if (b.type === 'table') {
+      const inputs = el.querySelectorAll('td input');
+      const cols = (b.content[0]||[]).length||2;
+      inputs.forEach((inp,i)=>{
+        const ri=Math.floor(i/cols), ci=i%cols;
+        if (b.content[ri]) b.content[ri][ci]=inp.value;
+      });
+    }
+  });
+}
+
+function saveMemo() {
+  collectBlocks();
+  const title = document.getElementById('m-title').value.trim() || '無題';
+  const tags = document.getElementById('m-tags').value.split(',').map(t=>t.trim()).filter(Boolean);
+  const now = new Date().toISOString();
+
+  if (eMemoId) {
+    const m = D.memos.find(x=>x.id===eMemoId); if (!m) return;
+    m.history.unshift({ title:m.title, blocks:JSON.parse(JSON.stringify(m.blocks)), ts:now });
+    if (m.history.length>15) m.history=m.history.slice(0,15);
+    m.title=title; m.blocks=eBlocks; m.tags=tags; m.updatedAt=now;
+    addLog('memo','メモ更新',title);
+  } else {
+    const m = { id:uid(), title, blocks:eBlocks, tags, history:[], createdAt:now, updatedAt:now };
+    D.memos.unshift(m);
+    addLog('memo','メモ作成',title);
+    gainScore(5,'メモ作成');
+    touchDaily(toStr()).memos++;
+  }
+  save(); closeMdl(); render();
+}
+
+function delMemo(memoId) {
+  if (!confirm('このメモを削除しますか？')) return;
+  D.memos = D.memos.filter(m=>m.id!==memoId);
+  save(); addLog('memo','メモ削除','');
+  closeAllMdl(); render();
+}
+
+// ═══════════════════════════════════════════
+// UTIL
+// ═══════════════════════════════════════════
+function esc(s) {
+  if (typeof s !== 'string') return '';
+  return s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+}
+
+// ═══════════════════════════════════════════
+// INIT
+// ═══════════════════════════════════════════
+function init() {
+  renderHdr();
+  render();
+  addLog('system','アプリ起動','');
+  save();
+}
+
+init();
+</script>
+</body>
+</html>
