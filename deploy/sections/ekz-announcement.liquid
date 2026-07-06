@@ -1,0 +1,42 @@
+<div class="ekz-announce">
+  <div class="ekz-announce-text">{{ section.settings.text }}</div>
+  {%- if section.settings.link_label != blank -%}
+    <a class="ekz-announce-link" href="{{ section.settings.link_url }}">{{ section.settings.link_label }}</a>
+  {%- endif -%}
+</div>
+
+{% stylesheet %}
+.ekz-announce{background:var(--ekz-lime);color:var(--ekz-forest);font-weight:700;font-size:12.5px;text-align:center;padding:8px 16px;letter-spacing:.03em}
+.ekz-announce-text{display:inline}
+.ekz-announce-text p{display:inline;margin:0}
+.ekz-announce-link{text-decoration:underline;text-underline-offset:3px;margin-left:4px;color:inherit}
+{% endstylesheet %}
+
+{% schema %}
+{
+  "name": "EKZ お知らせバー",
+  "settings": [
+    {
+      "type": "richtext",
+      "id": "text",
+      "label": "テキスト",
+      "default": "<p>🦎 活餌・デュビアは<b>死着保証つき</b>｜週末の輸送滞留を避けるため <b>月〜木</b> 発送</p>"
+    },
+    {
+      "type": "text",
+      "id": "link_label",
+      "label": "リンクラベル",
+      "default": "発送スケジュールを見る"
+    },
+    {
+      "type": "url",
+      "id": "link_url",
+      "label": "リンク先",
+      "default": "#news"
+    }
+  ],
+  "presets": [
+    { "name": "EKZ お知らせバー" }
+  ]
+}
+{% endschema %}

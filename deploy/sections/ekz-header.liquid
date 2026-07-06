@@ -1,0 +1,66 @@
+<header class="ekz-header">
+  <div class="ekz-header-in">
+    <a class="ekz-logo" href="{{ routes.root_url }}">
+      {% render 'ekz-eye', variant: 'lime', size: '26px' %}
+      <span>{{ section.settings.logo_text | default: shop.name }}</span>
+    </a>
+    {%- if section.settings.menu != blank -%}
+    <nav class="ekz-gnav" aria-label="グローバルナビ">
+      {%- for link in section.settings.menu.links -%}
+        <a href="{{ link.url }}">{{ link.title }}</a>
+      {%- endfor -%}
+    </nav>
+    {%- endif -%}
+    {%- if section.settings.line_label != blank -%}
+      <a class="ekz-h-line" href="{{ section.settings.line_url }}" target="_blank" rel="noopener">{{ section.settings.line_label }}</a>
+    {%- endif -%}
+  </div>
+</header>
+
+{% stylesheet %}
+.ekz-header{position:sticky;top:0;z-index:50;background:rgba(13,31,21,.96);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);color:#fff}
+.ekz-header-in{display:flex;align-items:center;gap:24px;height:60px;max-width:1080px;margin:0 auto;padding:0 20px}
+.ekz-logo{display:flex;align-items:center;gap:10px;font-family:var(--ekz-disp);font-weight:900;font-size:20px;letter-spacing:.06em;color:#fff;text-decoration:none}
+.ekz-gnav{display:flex;gap:22px;margin-left:auto;font-size:13px;font-weight:700}
+.ekz-gnav a{opacity:.85;transition:.2s;color:#fff;text-decoration:none}
+.ekz-gnav a:hover{opacity:1;color:var(--ekz-lime)}
+.ekz-h-line{background:var(--ekz-lime);color:var(--ekz-forest);font-weight:900;font-size:12.5px;padding:8px 14px;border-radius:99px;font-family:var(--ekz-jp);white-space:nowrap;text-decoration:none}
+.ekz-h-line:hover{background:#fff}
+@media(max-width:820px){.ekz-gnav{display:none}}
+{% endstylesheet %}
+
+{% schema %}
+{
+  "name": "EKZ ヘッダー",
+  "settings": [
+    {
+      "type": "text",
+      "id": "logo_text",
+      "label": "ロゴテキスト",
+      "info": "空欄の場合はショップ名を表示します",
+      "default": "EKIZONA"
+    },
+    {
+      "type": "link_list",
+      "id": "menu",
+      "label": "グローバルナビ",
+      "default": "main-menu"
+    },
+    {
+      "type": "text",
+      "id": "line_label",
+      "label": "LINEボタンラベル",
+      "default": "LINE友だち追加"
+    },
+    {
+      "type": "url",
+      "id": "line_url",
+      "label": "LINEボタンリンク先",
+      "default": "#line"
+    }
+  ],
+  "presets": [
+    { "name": "EKZ ヘッダー" }
+  ]
+}
+{% endschema %}

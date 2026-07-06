@@ -1,0 +1,58 @@
+<section id="news" class="ekz-section">
+  <div class="ekz-wrap">
+    <div class="ekz-news-box">
+      <div class="ekz-sec-head">
+        <span class="ekz-jp">{{ section.settings.heading_jp }}</span>
+        <span class="ekz-en">{{ section.settings.heading_en }}</span>
+      </div>
+      {%- assign blog = section.settings.blog -%}
+      {%- if blog != blank and blog.articles.size > 0 -%}
+        <ul class="ekz-news-inner">
+          {%- for article in blog.articles limit: section.settings.count -%}
+            <li>
+              <a href="{{ article.url }}">
+                <time datetime="{{ article.published_at | date: '%Y-%m-%d' }}">{{ article.published_at | date: '%Y年%-m月%-d日' }}</time>
+                <span class="ekz-n-t">{{ article.title }}</span>
+              </a>
+            </li>
+          {%- endfor -%}
+        </ul>
+        <a class="ekz-news-more" href="{{ blog.url }}">{{ section.settings.more_label }}</a>
+      {%- else -%}
+        <p class="ekz-news-empty">{{ section.settings.empty_text }}</p>
+      {%- endif -%}
+    </div>
+  </div>
+</section>
+
+{% stylesheet %}
+.ekz-news-box{background:var(--ekz-lime-soft);border:2px solid var(--ekz-forest);border-radius:24px;padding:36px 24px 40px;max-width:820px;margin:0 auto}
+.ekz-news-box .ekz-sec-head{margin-bottom:22px}
+.ekz-news-inner{background:#fff;border-radius:16px;padding:6px 22px;margin:0;list-style:none}
+.ekz-news-inner li{padding:18px 2px;border-bottom:1px solid var(--ekz-line)}
+.ekz-news-inner li:last-child{border-bottom:none}
+.ekz-news-inner a{display:block;text-decoration:none;color:inherit}
+.ekz-news-inner time{display:block;font-family:var(--ekz-disp);font-weight:700;font-size:12px;color:var(--ekz-mist);letter-spacing:.06em}
+.ekz-n-t{display:block;margin-top:4px;font-family:var(--ekz-jp);font-weight:700;font-size:14.5px;line-height:1.6}
+.ekz-news-inner a:hover .ekz-n-t{color:var(--ekz-lime-dim)}
+.ekz-news-more{display:block;width:min(260px,80%);margin:26px auto 0;text-align:center;background:var(--ekz-forest);color:var(--ekz-lime);font-family:var(--ekz-jp);font-weight:900;font-size:15px;padding:14px;border-radius:99px;transition:.2s;text-decoration:none}
+.ekz-news-more:hover{background:var(--ekz-lime);color:var(--ekz-forest)}
+.ekz-news-empty{text-align:center;color:var(--ekz-mist);font-size:13px;margin:0}
+{% endstylesheet %}
+
+{% schema %}
+{
+  "name": "EKZ お知らせ",
+  "settings": [
+    { "type": "text", "id": "heading_jp", "label": "見出し（和文）", "default": "お知らせ" },
+    { "type": "text", "id": "heading_en", "label": "見出し（英字）", "default": "INFORMATION" },
+    { "type": "blog", "id": "blog", "label": "表示するブログ" },
+    { "type": "range", "id": "count", "label": "表示件数", "min": 1, "max": 10, "step": 1, "default": 3 },
+    { "type": "text", "id": "more_label", "label": "「もっと見る」ラベル", "default": "もっと見る" },
+    { "type": "text", "id": "empty_text", "label": "ブログ未設定・記事なし時のテキスト", "default": "表示するブログを選択し、記事を作成してください。" }
+  ],
+  "presets": [
+    { "name": "EKZ お知らせ" }
+  ]
+}
+{% endschema %}

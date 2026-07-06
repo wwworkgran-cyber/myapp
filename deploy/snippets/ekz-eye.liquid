@@ -1,0 +1,22 @@
+{%- comment -%}
+  EKIZONA 目のモチーフSVG。
+  parameters:
+    variant: 'lime'（暗い背景用・虹彩ライム/瞳孔フォレスト） | 'dark'（明るい背景用・虹彩フォレスト/瞳孔ライム）
+    size: 幅・高さ（例 '26px'）
+  reference.html の #ekz-eye-lime / #ekz-eye-dark のパスをそのまま使用。
+{%- endcomment -%}
+{%- liquid
+  assign variant = variant | default: 'lime'
+  assign size = size | default: '32px'
+-%}
+<svg class="ekz-eye" viewBox="0 0 100 100" width="{{ size }}" height="{{ size }}" aria-hidden="true">
+  {%- if variant == 'dark' -%}
+  <path d="M50 18 C70 18 88 34 95 50 C88 66 70 82 50 82 C30 82 12 66 5 50 C12 34 30 18 50 18 Z" fill="#0D1F15"/>
+  <circle cx="50" cy="50" r="30" fill="#B8F03C"/>
+  <path d="M50 26 C56 38 56 62 50 74 C44 62 44 38 50 26 Z" fill="#0D1F15"/>
+  {%- else -%}
+  <path d="M50 18 C70 18 88 34 95 50 C88 66 70 82 50 82 C30 82 12 66 5 50 C12 34 30 18 50 18 Z" fill="#B8F03C"/>
+  <circle cx="50" cy="50" r="30" fill="#0D1F15"/>
+  <path d="M50 26 C56 38 56 62 50 74 C44 62 44 38 50 26 Z" fill="#B8F03C"/>
+  {%- endif -%}
+</svg>

@@ -1,0 +1,56 @@
+<section id="guide" class="ekz-section ekz-guide">
+  <div class="ekz-wrap">
+    <div class="ekz-sec-head">
+      <span class="ekz-jp">{{ section.settings.heading_jp }}</span>
+      <span class="ekz-en">{{ section.settings.heading_en }}</span>
+    </div>
+    <div class="ekz-g-steps">
+      {%- for block in section.blocks -%}
+        <div class="ekz-g-step" {{ block.shopify_attributes }}>
+          <h3>{{ block.settings.heading }}</h3>
+          <p>{{ block.settings.body }}</p>
+        </div>
+      {%- endfor -%}
+    </div>
+  </div>
+</section>
+
+{% stylesheet %}
+.ekz-guide{background:#fff;border-top:1px solid var(--ekz-line);border-bottom:1px solid var(--ekz-line)}
+.ekz-g-steps{display:grid;grid-template-columns:repeat(3,1fr);gap:20px;counter-reset:ekzStep}
+@media(max-width:820px){.ekz-g-steps{grid-template-columns:1fr}}
+.ekz-g-step{background:var(--ekz-paper);border-radius:var(--ekz-radius);padding:26px 22px;position:relative}
+.ekz-g-step::before{counter-increment:ekzStep;content:"STEP " counter(ekzStep);font-family:var(--ekz-disp);font-weight:800;font-size:11px;letter-spacing:.22em;color:var(--ekz-lime-dim)}
+.ekz-g-step h3{font-family:var(--ekz-jp);font-weight:900;font-size:15.5px;margin:10px 0 8px}
+.ekz-g-step p{font-size:13px;color:var(--ekz-mist);margin:0}
+{% endstylesheet %}
+
+{% schema %}
+{
+  "name": "EKZ はじめての方へ",
+  "settings": [
+    { "type": "text", "id": "heading_jp", "label": "見出し（和文）", "default": "はじめてのデュビア｜届いてからの3ステップ" },
+    { "type": "text", "id": "heading_en", "label": "見出し（英字）", "default": "FIRST GUIDE" }
+  ],
+  "blocks": [
+    {
+      "type": "step",
+      "name": "ステップ",
+      "settings": [
+        { "type": "text", "id": "heading", "label": "見出し" },
+        { "type": "textarea", "id": "body", "label": "本文" }
+      ]
+    }
+  ],
+  "presets": [
+    {
+      "name": "EKZ はじめての方へ",
+      "blocks": [
+        { "type": "step", "settings": { "heading": "受け取ったら数を確認", "body": "到着したらまず匹数と状態をチェック。万一の死着は到着当日に写真をLINEへ送るだけで保証対応します。開封はフタつきケースの中で。" } },
+        { "type": "step", "settings": { "heading": "プラケースでキープ", "body": "フタつきプラケースに紙製の卵トレーを入れるだけ。壁を登れずニオイも鳴き声もほぼゼロ。常温（20〜30℃）で数週間ストックできます。" } },
+        { "type": "step", "settings": { "heading": "餌を与えてから給餌", "body": "野菜くずや専用フードを与えてお腹を満たしたデュビアは、それ自体が栄養満点の餌に。ピンセットでつまんで生体の目の前へ。" } }
+      ]
+    }
+  ]
+}
+{% endschema %}

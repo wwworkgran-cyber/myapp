@@ -1,0 +1,79 @@
+<section class="ekz-section" style="padding-top:0">
+  <div class="ekz-wrap">
+    <div class="ekz-bnr-list">
+      {%- for block in section.blocks -%}
+        {%- assign eye_variant = 'dark' -%}
+        {%- if block.settings.style == 'dark' -%}{%- assign eye_variant = 'lime' -%}{%- endif -%}
+        <a
+          class="ekz-bnr ekz-bnr-{{ block.settings.style }}"
+          href="{{ block.settings.url }}"
+          {%- if block.settings.new_tab %} target="_blank" rel="noopener"{% endif %}
+          {{ block.shopify_attributes }}
+        >
+          {% render 'ekz-eye', variant: eye_variant, size: '44px' %}
+          <div>
+            <div class="ekz-b-t">{{ block.settings.title }}</div>
+            <div class="ekz-b-s">{{ block.settings.subtitle }}</div>
+          </div>
+          <span class="ekz-arrow">→</span>
+        </a>
+      {%- endfor -%}
+    </div>
+  </div>
+</section>
+
+{% stylesheet %}
+.ekz-bnr-list{display:flex;flex-direction:column;gap:16px;max-width:820px;margin:0 auto}
+.ekz-bnr{border:2px solid var(--ekz-forest);border-radius:16px;padding:22px 24px;display:flex;align-items:center;gap:18px;transition:.2s;position:relative;overflow:hidden;text-decoration:none;color:inherit}
+.ekz-bnr:hover{transform:translateY(-2px);box-shadow:0 8px 20px rgba(13,31,21,.12)}
+.ekz-bnr svg{width:44px;height:44px;flex:none}
+.ekz-bnr .ekz-b-t{font-family:var(--ekz-jp);font-weight:900;font-size:16px;line-height:1.5}
+.ekz-bnr .ekz-b-s{font-size:12px;color:var(--ekz-mist);margin-top:2px}
+.ekz-bnr .ekz-arrow{margin-left:auto;font-family:var(--ekz-disp);font-weight:900;font-size:20px;flex:none}
+.ekz-bnr-ig{background:linear-gradient(120deg,#fff 0%,var(--ekz-lime-soft) 100%)}
+.ekz-bnr-col{background:#fff}
+.ekz-bnr-dark{background:var(--ekz-forest);color:#fff}
+.ekz-bnr-dark .ekz-b-t{color:#fff}
+.ekz-bnr-dark .ekz-b-s{color:#AFC4B4}
+.ekz-bnr-dark .ekz-arrow{color:var(--ekz-lime)}
+{% endstylesheet %}
+
+{% schema %}
+{
+  "name": "EKZ バナー列",
+  "settings": [],
+  "blocks": [
+    {
+      "type": "banner",
+      "name": "バナー",
+      "settings": [
+        { "type": "text", "id": "title", "label": "タイトル" },
+        { "type": "text", "id": "subtitle", "label": "サブテキスト" },
+        { "type": "url", "id": "url", "label": "リンク先" },
+        {
+          "type": "select",
+          "id": "style",
+          "label": "スタイル",
+          "options": [
+            { "value": "ig", "label": "Instagram風（淡いグラデーション）" },
+            { "value": "col", "label": "コラム風（白背景）" },
+            { "value": "dark", "label": "ダーク背景" }
+          ],
+          "default": "ig"
+        },
+        { "type": "checkbox", "id": "new_tab", "label": "新しいタブで開く", "default": false }
+      ]
+    }
+  ],
+  "presets": [
+    {
+      "name": "EKZ バナー列",
+      "blocks": [
+        { "type": "banner", "settings": { "title": "#エキゾナごはん 給餌スナップ投稿キャンペーン", "subtitle": "Instagramに給餌写真を投稿すると、次回使えるクーポンをプレゼント", "url": "https://www.instagram.com/", "style": "ig", "new_tab": true } },
+        { "type": "banner", "settings": { "title": "飼育コラム by EKIZONA", "subtitle": "レオパ・フトアゴの給餌の悩みに、飼育者目線で答える読みもの", "url": "#", "style": "col", "new_tab": false } },
+        { "type": "banner", "settings": { "title": "デュビアのはじめかた 完全ガイド", "subtitle": "「ゴキブリはちょっと…」な人ほど読んでほしい、デュビア入門", "url": "#", "style": "dark", "new_tab": false } }
+      ]
+    }
+  ]
+}
+{% endschema %}

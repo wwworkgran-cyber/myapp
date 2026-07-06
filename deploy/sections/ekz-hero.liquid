@@ -1,0 +1,83 @@
+<div class="ekz-hero">
+  <div class="ekz-hero-glow"></div>
+  <div class="ekz-hero-in">
+    <div>
+      <p class="ekz-eyebrow">{{ section.settings.eyebrow }}</p>
+      <h1 class="ekz-hero-heading">{{ section.settings.heading }}<br><span class="ekz-lm">{{ section.settings.heading_highlight }}</span></h1>
+      <p class="ekz-lead">{{ section.settings.lead }}</p>
+      <div class="ekz-hero-cta">
+        {%- if section.settings.cta1_label != blank -%}
+          <a class="ekz-btn ekz-btn-lime" href="{{ section.settings.cta1_url }}">{{ section.settings.cta1_label }}</a>
+        {%- endif -%}
+        {%- if section.settings.cta2_label != blank -%}
+          <a class="ekz-btn ekz-btn-ghost" href="{{ section.settings.cta2_url }}">{{ section.settings.cta2_label }}</a>
+        {%- endif -%}
+      </div>
+    </div>
+    <div class="ekz-hero-eye" aria-hidden="true">
+      <svg id="ekzHeroEye-{{ section.id }}" viewBox="0 0 200 200" role="img" aria-label="爬虫類の瞳をモチーフにしたEKIZONAのシンボル">
+        <defs>
+          <radialGradient id="ekzIris-{{ section.id }}" cx="50%" cy="50%" r="50%">
+            <stop offset="0%" stop-color="#d6ff66"/>
+            <stop offset="70%" stop-color="#B8F03C"/>
+            <stop offset="100%" stop-color="#8fc41b"/>
+          </radialGradient>
+        </defs>
+        <path d="M100 36 C140 36 176 68 190 100 C176 132 140 164 100 164 C60 164 24 132 10 100 C24 68 60 36 100 36 Z" fill="none" stroke="#2a4433" stroke-width="3"/>
+        <ellipse cx="100" cy="100" rx="58" ry="58" fill="url(#ekzIris-{{ section.id }})"/>
+        <path class="ekz-pupil" d="M100 50 C112 74 112 126 100 150 C88 126 88 74 100 50 Z" fill="#0D1F15"/>
+        <circle cx="118" cy="82" r="8" fill="#eaffb0" opacity=".75"/>
+      </svg>
+    </div>
+  </div>
+</div>
+
+<script>
+(function(){
+  if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+  var eye = document.getElementById("ekzHeroEye-{{ section.id }}");
+  if (!eye) return;
+  document.addEventListener("mousemove", function(e){
+    var r = eye.getBoundingClientRect();
+    var dx = (e.clientX - (r.left + r.width/2)) / window.innerWidth;
+    var wrap = eye.closest(".ekz-hero-eye");
+    wrap.style.transform = "translateX(" + (dx * 14) + "px)";
+  }, {passive:true});
+})();
+</script>
+
+{% stylesheet %}
+.ekz-hero{background:var(--ekz-forest);color:#fff;position:relative;overflow:hidden}
+.ekz-hero-in{max-width:1080px;margin:0 auto;padding:72px 20px 80px;display:grid;grid-template-columns:1.15fr .85fr;gap:40px;align-items:center;position:relative;z-index:2}
+.ekz-hero .ekz-eyebrow{font-family:var(--ekz-disp);font-weight:800;font-size:12px;letter-spacing:.28em;color:var(--ekz-lime);margin-bottom:18px}
+.ekz-hero-heading{font-family:var(--ekz-jp);font-weight:900;font-size:clamp(30px,4.6vw,46px);line-height:1.35;letter-spacing:.02em}
+.ekz-hero-heading .ekz-lm{color:var(--ekz-lime)}
+.ekz-hero .ekz-lead{margin-top:20px;font-size:15px;color:#C9D6CC;max-width:32em}
+.ekz-hero-cta{margin-top:32px;display:flex;gap:14px;flex-wrap:wrap}
+.ekz-hero-eye{display:flex;justify-content:center;position:relative;z-index:2}
+.ekz-hero-eye svg{width:min(320px,70vw);height:auto;filter:drop-shadow(0 0 40px rgba(184,240,60,.35))}
+.ekz-pupil{transform-box:fill-box;transform-origin:center;animation:ekzBlink 6.5s infinite}
+@keyframes ekzBlink{0%,92%,100%{transform:scaleY(1)}95%{transform:scaleY(.06)}}
+.ekz-hero-glow{position:absolute;right:-10%;top:-30%;width:60%;height:160%;background:radial-gradient(closest-side,rgba(184,240,60,.16),transparent);z-index:1;pointer-events:none}
+@media(max-width:820px){.ekz-hero-in{grid-template-columns:1fr;padding:56px 20px 64px}.ekz-hero-eye{order:-1}.ekz-hero-eye svg{width:180px}}
+@media (prefers-reduced-motion: reduce){.ekz-pupil{animation:none!important}}
+{% endstylesheet %}
+
+{% schema %}
+{
+  "name": "EKZ ヒーロー",
+  "settings": [
+    { "type": "text", "id": "eyebrow", "label": "英字キャッチ", "default": "REPTILE FEEDER BRAND — KOBE, JAPAN" },
+    { "type": "text", "id": "heading", "label": "見出し（通常部分）", "default": "爬虫類の「餌の手間」を、" },
+    { "type": "text", "id": "heading_highlight", "label": "見出し（ハイライト部分）", "default": "ぜんぶ引き受ける。" },
+    { "type": "textarea", "id": "lead", "label": "リード文", "default": "EKIZONAは、レオパ・フトアゴなどの飼育者のためのフィーダー専門ブランド。丈夫で扱いやすいデュビアを主役に、1匹ずつ検品して死着保証つきでお届けします。" },
+    { "type": "text", "id": "cta1_label", "label": "CTA1 ラベル", "default": "商品を見る" },
+    { "type": "url", "id": "cta1_url", "label": "CTA1 リンク先", "default": "#products" },
+    { "type": "text", "id": "cta2_label", "label": "CTA2 ラベル", "default": "サイズの選び方を見る" },
+    { "type": "url", "id": "cta2_url", "label": "CTA2 リンク先", "default": "#size" }
+  ],
+  "presets": [
+    { "name": "EKZ ヒーロー" }
+  ]
+}
+{% endschema %}

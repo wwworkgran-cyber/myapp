@@ -1,0 +1,32 @@
+<div class="ekz-line-cta" id="line">
+  <p class="ekz-eyebrow">{{ section.settings.eyebrow }}</p>
+  <h2>{{ section.settings.heading }}</h2>
+  <p>{{ section.settings.body }}</p>
+  {%- if section.settings.button_label != blank -%}
+    <a class="ekz-btn ekz-btn-lime" href="{{ section.settings.line_url }}" target="_blank" rel="noopener">{{ section.settings.button_label }}</a>
+  {%- endif -%}
+</div>
+
+{% stylesheet %}
+.ekz-line-cta{background:var(--ekz-forest);color:#fff;text-align:center;padding:80px 20px;position:relative;overflow:hidden}
+.ekz-line-cta .ekz-eyebrow{font-family:var(--ekz-disp);font-weight:800;font-size:12px;letter-spacing:.28em;color:var(--ekz-lime);margin-bottom:16px}
+.ekz-line-cta h2{font-family:var(--ekz-jp);font-weight:900;font-size:clamp(22px,3.4vw,30px);line-height:1.5;margin:0}
+.ekz-line-cta p{margin:18px auto 0;font-size:14px;color:#C9D6CC;max-width:34em}
+.ekz-line-cta .ekz-btn-lime{margin-top:30px;font-size:16px;padding:16px 44px}
+{% endstylesheet %}
+
+{% schema %}
+{
+  "name": "EKZ LINE誘導",
+  "settings": [
+    { "type": "text", "id": "eyebrow", "label": "英字キャッチ", "default": "LINE OFFICIAL ACCOUNT" },
+    { "type": "text", "id": "heading", "label": "見出し", "default": "給餌の悩み、LINEでぜんぶ聞けます。" },
+    { "type": "textarea", "id": "body", "label": "本文", "default": "友だち追加で、給餌量の個別相談・再入荷通知・友だち限定クーポンをお届け。死着時の保証申請もLINEで写真を送るだけで完結します。" },
+    { "type": "text", "id": "button_label", "label": "ボタンラベル", "default": "友だち追加してクーポンを受け取る" },
+    { "type": "url", "id": "line_url", "label": "LINE URL", "default": "https://lin.ee/" }
+  ],
+  "presets": [
+    { "name": "EKZ LINE誘導" }
+  ]
+}
+{% endschema %}

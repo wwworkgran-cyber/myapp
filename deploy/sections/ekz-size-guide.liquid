@@ -1,0 +1,80 @@
+<section id="size" class="ekz-section" style="padding-top:0">
+  <div class="ekz-wrap">
+    <div class="ekz-sec-head">
+      <span class="ekz-jp">{{ section.settings.heading_jp }}</span>
+      <span class="ekz-en">{{ section.settings.heading_en }}</span>
+    </div>
+    <div class="ekz-size-wrap">
+      <table class="ekz-size-table">
+        <thead>
+          <tr>
+            <th>{{ section.settings.col1_label }}</th>
+            <th>{{ section.settings.col2_label }}</th>
+            <th>{{ section.settings.col3_label }}</th>
+          </tr>
+        </thead>
+        <tbody>
+          {%- for block in section.blocks -%}
+            <tr {{ block.shopify_attributes }}>
+              <td>{{ block.settings.animal }}</td>
+              <td>{{ block.settings.size }}</td>
+              <td>{{ block.settings.first_pack }}</td>
+            </tr>
+          {%- endfor -%}
+        </tbody>
+      </table>
+      <p class="ekz-size-note">{{ section.settings.note }} <a href="{{ section.settings.line_url }}">{{ section.settings.line_label }}</a></p>
+    </div>
+  </div>
+</section>
+
+{% stylesheet %}
+.ekz-size-wrap{background:var(--ekz-card);border:2px solid var(--ekz-forest);border-radius:var(--ekz-radius);padding:8px 24px 22px;overflow-x:auto}
+.ekz-size-table{width:100%;border-collapse:collapse;font-size:14px;min-width:520px}
+.ekz-size-table th{font-family:var(--ekz-jp);font-weight:900;font-size:12.5px;text-align:left;padding:16px 12px 10px;border-bottom:2px solid var(--ekz-forest);color:var(--ekz-forest);letter-spacing:.05em}
+.ekz-size-table td{padding:14px 12px;border-bottom:1px solid var(--ekz-line)}
+.ekz-size-table td:nth-child(2){font-family:var(--ekz-disp);font-weight:800}
+.ekz-size-table td:nth-child(3){font-weight:700}
+.ekz-size-table tbody tr:hover{background:var(--ekz-paper)}
+.ekz-size-note{font-size:12.5px;color:var(--ekz-mist);margin-top:16px;line-height:1.9;text-align:center}
+.ekz-size-note a{color:var(--ekz-forest);font-weight:900;font-family:var(--ekz-jp);text-decoration:underline;text-underline-offset:3px}
+.ekz-size-note a:hover{color:var(--ekz-lime-dim)}
+{% endstylesheet %}
+
+{% schema %}
+{
+  "name": "EKZ サイズの選び方",
+  "settings": [
+    { "type": "text", "id": "heading_jp", "label": "見出し（和文）", "default": "サイズの選び方" },
+    { "type": "text", "id": "heading_en", "label": "見出し（英字）", "default": "SIZE GUIDE" },
+    { "type": "text", "id": "col1_label", "label": "列見出し1", "default": "飼っている生体" },
+    { "type": "text", "id": "col2_label", "label": "列見出し2", "default": "おすすめデュビアサイズ" },
+    { "type": "text", "id": "col3_label", "label": "列見出し3", "default": "最初の1パック" },
+    { "type": "text", "id": "note", "label": "注記文", "default": "めやすは「生体の頭の幅より小さいサイズ」を選ぶこと。迷ったら公式LINEで生体の写真を送ってください。ぴったりのサイズをご案内します。" },
+    { "type": "text", "id": "line_label", "label": "LINEリンクラベル", "default": "→ LINEで相談する" },
+    { "type": "url", "id": "line_url", "label": "LINEリンク先", "default": "#line" }
+  ],
+  "blocks": [
+    {
+      "type": "row",
+      "name": "行",
+      "settings": [
+        { "type": "text", "id": "animal", "label": "飼っている生体" },
+        { "type": "text", "id": "size", "label": "おすすめサイズ" },
+        { "type": "text", "id": "first_pack", "label": "最初の1パック" }
+      ]
+    }
+  ],
+  "presets": [
+    {
+      "name": "EKZ サイズの選び方",
+      "blocks": [
+        { "type": "row", "settings": { "animal": "レオパ・ニシアフ（アダルト）", "size": "M", "first_pack": "M 30匹" } },
+        { "type": "row", "settings": { "animal": "レオパ・ニシアフ（ベビー〜ヤング）", "size": "S", "first_pack": "S 30匹" } },
+        { "type": "row", "settings": { "animal": "フトアゴ（ベビー〜ヤング）", "size": "S〜M", "first_pack": "S 50匹" } },
+        { "type": "row", "settings": { "animal": "フトアゴ（アダルト）", "size": "M〜L", "first_pack": "L 30匹" } }
+      ]
+    }
+  ]
+}
+{% endschema %}

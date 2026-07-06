@@ -1,0 +1,167 @@
+{
+  "sections": {
+    "ekz-announcement": {
+      "type": "ekz-announcement",
+      "settings": {
+        "text": "<p>🦎 活餌・デュビアは<b>死着保証つき</b>｜週末の輸送滞留を避けるため <b>月〜木</b> 発送</p>",
+        "link_label": "発送スケジュールを見る",
+        "link_url": "#news"
+      }
+    },
+    "ekz-header": {
+      "type": "ekz-header",
+      "settings": {
+        "logo_text": "EKIZONA",
+        "menu": "main-menu",
+        "line_label": "LINE友だち追加",
+        "line_url": "#line"
+      }
+    },
+    "ekz-hero": {
+      "type": "ekz-hero",
+      "settings": {
+        "eyebrow": "REPTILE FEEDER BRAND — KOBE, JAPAN",
+        "heading": "爬虫類の「餌の手間」を、",
+        "heading_highlight": "ぜんぶ引き受ける。",
+        "lead": "EKIZONAは、レオパ・フトアゴなどの飼育者のためのフィーダー専門ブランド。丈夫で扱いやすいデュビアを主役に、1匹ずつ検品して死着保証つきでお届けします。",
+        "cta1_label": "商品を見る",
+        "cta1_url": "#products",
+        "cta2_label": "サイズの選び方を見る",
+        "cta2_url": "#size"
+      }
+    },
+    "ekz-products": {
+      "type": "ekz-products",
+      "settings": {
+        "heading_jp": "商品ラインナップ",
+        "heading_en": "PRODUCTS",
+        "buy_label": "サイズを選んで購入",
+        "price_note": "税込・送料込",
+        "placeholder_text": "カスタマイザーで商品を選択してください",
+        "note": "※ 価格はデモ用の仮表示です。全商品、税込・送料込のわかりやすい価格表示に統一しています。"
+      },
+      "blocks": {
+        "product-1": {
+          "type": "product",
+          "settings": {
+            "tag": "主力・検品済み",
+            "spec": "S / M / L｜1匹ずつ検品・死着保証つき｜共食いせず騒がない、扱いやすさNo.1の活餌"
+          }
+        },
+        "product-2": {
+          "type": "product",
+          "settings": {
+            "tag": "産地直送・鮮度そのまま",
+            "spec": "Sサイズ〜ML｜生産者から直送でロス最小"
+          }
+        },
+        "product-3": {
+          "type": "product",
+          "settings": {
+            "tag": "ストックに便利",
+            "spec": "50g / 100g / 200g｜計量・小分けパック｜クール便"
+          }
+        }
+      },
+      "block_order": ["product-1", "product-2", "product-3"]
+    },
+    "ekz-size-guide": {
+      "type": "ekz-size-guide",
+      "settings": {
+        "heading_jp": "サイズの選び方",
+        "heading_en": "SIZE GUIDE",
+        "col1_label": "飼っている生体",
+        "col2_label": "おすすめデュビアサイズ",
+        "col3_label": "最初の1パック",
+        "note": "めやすは「生体の頭の幅より小さいサイズ」を選ぶこと。迷ったら公式LINEで生体の写真を送ってください。ぴったりのサイズをご案内します。",
+        "line_label": "→ LINEで相談する",
+        "line_url": "#line"
+      },
+      "blocks": {
+        "row-1": { "type": "row", "settings": { "animal": "レオパ・ニシアフ（アダルト）", "size": "M", "first_pack": "M 30匹" } },
+        "row-2": { "type": "row", "settings": { "animal": "レオパ・ニシアフ（ベビー〜ヤング）", "size": "S", "first_pack": "S 30匹" } },
+        "row-3": { "type": "row", "settings": { "animal": "フトアゴ（ベビー〜ヤング）", "size": "S〜M", "first_pack": "S 50匹" } },
+        "row-4": { "type": "row", "settings": { "animal": "フトアゴ（アダルト）", "size": "M〜L", "first_pack": "L 30匹" } }
+      },
+      "block_order": ["row-1", "row-2", "row-3", "row-4"]
+    },
+    "ekz-first-guide": {
+      "type": "ekz-first-guide",
+      "settings": {
+        "heading_jp": "はじめてのデュビア｜届いてからの3ステップ",
+        "heading_en": "FIRST GUIDE"
+      },
+      "blocks": {
+        "step-1": { "type": "step", "settings": { "heading": "受け取ったら数を確認", "body": "到着したらまず匹数と状態をチェック。万一の死着は到着当日に写真をLINEへ送るだけで保証対応します。開封はフタつきケースの中で。" } },
+        "step-2": { "type": "step", "settings": { "heading": "プラケースでキープ", "body": "フタつきプラケースに紙製の卵トレーを入れるだけ。壁を登れずニオイも鳴き声もほぼゼロ。常温（20〜30℃）で数週間ストックできます。" } },
+        "step-3": { "type": "step", "settings": { "heading": "餌を与えてから給餌", "body": "野菜くずや専用フードを与えてお腹を満たしたデュビアは、それ自体が栄養満点の餌に。ピンセットでつまんで生体の目の前へ。" } }
+      },
+      "block_order": ["step-1", "step-2", "step-3"]
+    },
+    "ekz-news": {
+      "type": "ekz-news",
+      "settings": {
+        "heading_jp": "お知らせ",
+        "heading_en": "INFORMATION",
+        "count": 3,
+        "more_label": "もっと見る",
+        "empty_text": "表示するブログを選択し、記事を作成してください。"
+      }
+    },
+    "ekz-support-cards": {
+      "type": "ekz-support-cards",
+      "settings": {},
+      "blocks": {
+        "card-1": { "type": "card", "settings": { "heading": "LINE友だち追加はこちら", "description": "限定クーポン・再入荷通知・給餌の個別相談", "url": "#line" } },
+        "card-2": { "type": "card", "settings": { "heading": "ご利用ガイド", "description": "注文から到着後の管理まで、はじめての方向けに解説", "url": "#guide" } },
+        "card-3": { "type": "card", "settings": { "heading": "よくあるご質問", "description": "死着保証・配送日時・保存方法などのQ&A", "url": "#" } },
+        "card-4": { "type": "card", "settings": { "heading": "お知らせ", "description": "発送スケジュール・新商品・重要なご案内", "url": "#news" } }
+      },
+      "block_order": ["card-1", "card-2", "card-3", "card-4"]
+    },
+    "ekz-banners": {
+      "type": "ekz-banners",
+      "settings": {},
+      "blocks": {
+        "banner-1": { "type": "banner", "settings": { "title": "#エキゾナごはん 給餌スナップ投稿キャンペーン", "subtitle": "Instagramに給餌写真を投稿すると、次回使えるクーポンをプレゼント", "url": "https://www.instagram.com/", "style": "ig", "new_tab": true } },
+        "banner-2": { "type": "banner", "settings": { "title": "飼育コラム by EKIZONA", "subtitle": "レオパ・フトアゴの給餌の悩みに、飼育者目線で答える読みもの", "url": "#", "style": "col", "new_tab": false } },
+        "banner-3": { "type": "banner", "settings": { "title": "デュビアのはじめかた 完全ガイド", "subtitle": "「ゴキブリはちょっと…」な人ほど読んでほしい、デュビア入門", "url": "#", "style": "dark", "new_tab": false } }
+      },
+      "block_order": ["banner-1", "banner-2", "banner-3"]
+    },
+    "ekz-line-cta": {
+      "type": "ekz-line-cta",
+      "settings": {
+        "eyebrow": "LINE OFFICIAL ACCOUNT",
+        "heading": "給餌の悩み、LINEでぜんぶ聞けます。",
+        "body": "友だち追加で、給餌量の個別相談・再入荷通知・友だち限定クーポンをお届け。死着時の保証申請もLINEで写真を送るだけで完結します。",
+        "button_label": "友だち追加してクーポンを受け取る",
+        "line_url": "https://lin.ee/"
+      }
+    },
+    "ekz-footer": {
+      "type": "ekz-footer",
+      "settings": {
+        "contact_label": "LINEでのお問い合わせはこちら",
+        "contact_url": "#line",
+        "menu": "footer",
+        "logo_text": "EKIZONA",
+        "company_text": "爬虫類飼育者のためのフィーダー専門ブランド｜運営：ダイヨー株式会社",
+        "copyright": "© 2026 EKIZONA / Daiyo Co., Ltd."
+      }
+    }
+  },
+  "order": [
+    "ekz-announcement",
+    "ekz-header",
+    "ekz-hero",
+    "ekz-products",
+    "ekz-size-guide",
+    "ekz-first-guide",
+    "ekz-news",
+    "ekz-support-cards",
+    "ekz-banners",
+    "ekz-line-cta",
+    "ekz-footer"
+  ]
+}

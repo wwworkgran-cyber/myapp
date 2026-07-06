@@ -1,0 +1,9 @@
+{%- comment -%}
+  このファイルは新規アップロード用ではありません。
+  中身をコピーして、既存の layout/theme.liquid の </head> 直前に貼り付けてください。
+  詳細な手順は DEPLOY.md を参照。
+{%- endcomment -%}
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;700;800;900&family=Zen+Kaku+Gothic+New:wght@500;700;900&family=Noto+Sans+JP:wght@400;500;700&display=swap" rel="stylesheet">
+{{ 'ekz-base.css' | asset_url | stylesheet_tag }}

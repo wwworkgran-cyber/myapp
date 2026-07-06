@@ -1,0 +1,32 @@
+/* EKIZONA design tokens (reference.html :root を移植) */
+:root{
+  --ekz-forest:#0D1F15;
+  --ekz-forest-2:#122A1C;
+  --ekz-lime:#B8F03C;
+  --ekz-lime-soft:#EFF9D8;
+  --ekz-lime-dim:#8FC42B;
+  --ekz-paper:#F5F7F1;
+  --ekz-card:#FFFFFF;
+  --ekz-ink:#15221B;
+  --ekz-mist:#5D6C61;
+  --ekz-line:#E2E8DE;
+  --ekz-radius:18px;
+  --ekz-disp:"Archivo","Zen Kaku Gothic New",sans-serif;
+  --ekz-jp:"Zen Kaku Gothic New","Noto Sans JP",sans-serif;
+  --ekz-body:"Noto Sans JP",sans-serif;
+}
+
+/* 共通ユーティリティ（すべて ekz- スコープ内。他テーマ要素に影響しない） */
+.ekz-wrap{max-width:1080px;margin:0 auto;padding:0 20px}
+.ekz-section{padding:64px 0}
+.ekz-sec-head{text-align:center;margin-bottom:34px}
+.ekz-sec-head .ekz-jp{display:block;font-family:var(--ekz-jp);font-weight:700;font-size:13px;color:var(--ekz-mist);letter-spacing:.14em}
+.ekz-sec-head .ekz-en{display:block;font-family:var(--ekz-disp);font-weight:900;font-size:clamp(22px,3vw,30px);letter-spacing:.1em;margin-top:4px}
+
+.ekz-btn{display:inline-flex;align-items:center;gap:8px;font-family:var(--ekz-jp);font-weight:900;font-size:14.5px;padding:14px 28px;border-radius:99px;transition:.2s;border:2px solid transparent;text-decoration:none}
+.ekz-btn-lime{background:var(--ekz-lime);color:var(--ekz-forest)}
+.ekz-btn-lime:hover{background:#fff}
+.ekz-btn-ghost{border-color:rgba(255,255,255,.35);color:#fff}
+.ekz-btn-ghost:hover{border-color:var(--ekz-lime);color:var(--ekz-lime)}
+
+.ekz-eye{flex:none;display:block}
